@@ -1,0 +1,125 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-manager-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <title>Task Manager</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          background: #f4f4f4;
+          padding: 40px;
+        }
+
+        .container {
+          max-width: 700px;
+          margin: auto;
+          background: white;
+          padding: 30px;
+          border-radius: 12px;
+          box-shadow: 0 4px 18px rgba(0,0,0,.08);
+        }
+
+        input {
+          padding: 10px;
+          width: 70%;
+        }
+
+        button {
+          padding: 10px;
+          background: #198754;
+          color: white;
+          border: none;
+          cursor: pointer;
+        }
+
+        li {
+          padding: 8px;
+        }
+      </style>
+    </head>
+
+    <body>
+      <div class="container">
+        <h1>Task Manager</h1>
+
+        <input id="task" placeholder="Digite uma tarefa">
+        <button onclick="addTask()">Adicionar</button>
+
+        <ul id="list"></ul>
+      </div>
+
+      <script>
+        function addTask() {
+          const input = document.getElementById("task");
+
+          if (!input.value) return;
+
+          const li = document.createElement("li");
+          li.innerText = input.value;
+
+          document.getElementById("list").appendChild(li);
+
+          input.value = "";
+        }
+      </script>
+    </body>
+    </html>
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-manager
+
+spec:
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: task-manager
+
+  template:
+    metadata:
+      labels:
+        app: task-manager
+
+    spec:
+      containers:
+        - name: task-manager
+          image: nginx:1.27-alpine
+
+          ports:
+            - containerPort: 80
+
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html/index.html
+              subPath: index.html
+
+      volumes:
+        - name: html
+          configMap:
+            name: task-manager-html
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-manager-service
+
+spec:
+  type: NodePort
+
+  selector:
+    app: task-manager
+
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080

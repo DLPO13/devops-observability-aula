@@ -1,0 +1,14 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Arquivos temporários
+*.save
+*.swp
+*.tmp
+
+# Sistema
+.DS_Store
